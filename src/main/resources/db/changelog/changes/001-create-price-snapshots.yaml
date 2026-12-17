@@ -1,0 +1,47 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-price-snapshots
+      author: binance-price-service
+      changes:
+        - createTable:
+            tableName: price_snapshots
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: poll_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_price_snapshots_poll_id
+              - column:
+                  name: symbol
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: price
+                  type: NUMERIC
+                  constraints:
+                    nullable: false
+              - column:
+                  name: fetched_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: price_snapshots
+            indexName: ix_price_snapshots_symbol_fetched_at_id
+            columns:
+              - column:
+                  name: symbol
+              - column:
+                  name: fetched_at
+              - column:
+                  name: id

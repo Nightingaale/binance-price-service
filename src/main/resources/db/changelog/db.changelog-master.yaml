@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - include:
+      file: changes/001-create-price-snapshots.yaml
+      relativeToChangelogFile: true
