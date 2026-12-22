@@ -1,9 +1,11 @@
 databaseChangeLog:
+  - logicalFilePath: db/changelog/changes/001-create-price-snapshots.yaml
   - changeSet:
       id: 001-create-price-snapshots
       author: binance-price-service
       changes:
         - createTable:
+            schemaName: binance-service
             tableName: price_snapshots
             columns:
               - column:
@@ -36,6 +38,7 @@ databaseChangeLog:
                   constraints:
                     nullable: false
         - createIndex:
+            schemaName: binance-service
             tableName: price_snapshots
             indexName: ix_price_snapshots_symbol_fetched_at_id
             columns:

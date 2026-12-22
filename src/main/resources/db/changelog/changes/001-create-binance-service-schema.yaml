@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - logicalFilePath: db/changelog/changes/002-create-binance-service-schema.yaml
+  - changeSet:
+      id: 002-create-binance-service-schema
+      author: binance-price-service
+      dbms: postgresql
+      changes:
+        - sql:
+            sql: 'CREATE SCHEMA IF NOT EXISTS "binance-service"'
