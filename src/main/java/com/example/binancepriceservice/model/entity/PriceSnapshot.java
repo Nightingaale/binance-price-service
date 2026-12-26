@@ -43,9 +43,4 @@ public class PriceSnapshot {
     @NotNull
     @Column(name = "fetched_at", nullable = false)
     private Instant fetchedAt;
-
-    @PrePersist
-    public void prePersist() {
-        this.fetchedAt = Instant.now();
-    }
 }
