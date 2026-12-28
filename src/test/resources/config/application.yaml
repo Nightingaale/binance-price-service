@@ -1,0 +1,4 @@
+# Keep the main application.yaml visible and load only the example values for tests.
+spring:
+  config:
+    import: "file:./.env.example[.properties]"
