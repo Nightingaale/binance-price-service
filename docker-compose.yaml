@@ -1,0 +1,50 @@
+services:
+  app:
+    container_name: binance-price-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env.example
+    ports:
+      - "${APP_PORT}:8080"
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/${POSTGRES_DB}"
+      SPRING_DATASOURCE_USERNAME: "${POSTGRES_USER}"
+      SPRING_DATASOURCE_PASSWORD: "${POSTGRES_PASSWORD}"
+      SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT: "3000"
+      SPRING_DATASOURCE_HIKARI_VALIDATION_TIMEOUT: "1000"
+      DB_HEALTH_VALIDATION_TIMEOUT_SECONDS: "${DB_HEALTH_VALIDATION_TIMEOUT_SECONDS}"
+      BINANCE_SYMBOL: "${BINANCE_SYMBOL}"
+      BINANCE_POLL_INTERVAL: "${BINANCE_POLL_INTERVAL}"
+      BINANCE_CONNECT_TIMEOUT: "${BINANCE_CONNECT_TIMEOUT}"
+      BINANCE_READ_TIMEOUT: "${BINANCE_READ_TIMEOUT}"
+      BINANCE_TOO_MANY_REQUESTS_CODE: "${BINANCE_TOO_MANY_REQUESTS_CODE}"
+      BINANCE_IP_BANNED_STATUS: "${BINANCE_IP_BANNED_STATUS}"
+      BINANCE_RATE_LIMIT_FALLBACK: "${BINANCE_RATE_LIMIT_FALLBACK}"
+      BINANCE_BAN_FALLBACK: "${BINANCE_BAN_FALLBACK}"
+
+  postgres:
+    image: postgres:16.10-alpine
+    env_file:
+      - .env.example
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB}"
+      POSTGRES_USER: "${POSTGRES_USER}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  postgres_data:
