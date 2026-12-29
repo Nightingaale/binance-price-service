@@ -1,8 +1,15 @@
-FROM eclipse-temurin:17-jre AS builder
+FROM eclipse-temurin:17-jdk AS builder
 WORKDIR /builder
-COPY build/libs/binance-price-service-*.jar binance-price-service.jar
-RUN java -Djarmode=tools -jar binance-price-service.jar extract \
-    --layers --launcher --destination /extracted
+
+COPY --chmod=755 gradlew ./
+COPY gradle/wrapper/ gradle/wrapper/
+COPY build.gradle settings.gradle ./
+COPY src/main/ src/main/
+
+RUN --mount=type=cache,target=/root/.gradle,sharing=locked \
+    ./gradlew --no-daemon bootJar \
+    && java -Djarmode=tools -jar build/libs/*.jar extract \
+       --layers --launcher --destination /extracted
 
 FROM eclipse-temurin:17-jre AS runtime
 WORKDIR /application
