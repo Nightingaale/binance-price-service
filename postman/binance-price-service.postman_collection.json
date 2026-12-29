@@ -1,0 +1,103 @@
+{
+  "info": {
+    "name": "Binance Price Service",
+    "description": "Запросы к локальному сервису для настроенной торговой пары. По умолчанию период охватывает всю историю. Для выборки за конкретный интервал задайте from и to в переменных коллекции. Обе границы включены.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string",
+      "description": "Адрес сервиса без завершающего слеша."
+    },
+    {
+      "key": "from",
+      "value": "1970-01-01T00:00:00Z",
+      "type": "string",
+      "description": "Начало периода по всемирному координированному времени, например 2026-09-01T00:00:00Z."
+    },
+    {
+      "key": "to",
+      "value": "9999-12-31T23:59:59Z",
+      "type": "string",
+      "description": "Конец периода по всемирному координированному времени, например 2026-09-30T23:59:59.999999Z."
+    },
+    {
+      "key": "page",
+      "value": "0",
+      "type": "string",
+      "description": "Номер страницы, начиная с нуля."
+    },
+    {
+      "key": "size",
+      "value": "20",
+      "type": "string",
+      "description": "Количество записей на странице. Должно быть больше нуля."
+    }
+  ],
+  "item": [
+    {
+      "name": "Последняя сохранённая цена",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/prices/latest",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "prices", "latest"]
+        },
+        "description": "Возвращает торговую пару, цену и время получения последней сохранённой записи. Если записей нет, сервис возвращает 404."
+      }
+    },
+    {
+      "name": "Средняя цена за период",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/prices/average?from={{from}}&to={{to}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "prices", "average"],
+          "query": [
+            { "key": "from", "value": "{{from}}" },
+            { "key": "to", "value": "{{to}}" }
+          ]
+        },
+        "description": "Возвращает среднее арифметическое сохранённых цен за период. Если в периоде нет записей, сервис возвращает 404."
+      }
+    },
+    {
+      "name": "История цен с пагинацией",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/prices?from={{from}}&to={{to}}&page={{page}}&size={{size}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "prices"],
+          "query": [
+            { "key": "from", "value": "{{from}}" },
+            { "key": "to", "value": "{{to}}" },
+            { "key": "page", "value": "{{page}}" },
+            { "key": "size", "value": "{{size}}" }
+          ]
+        },
+        "description": "Возвращает записи от новых к старым. Если hasNext равно true, увеличьте page на единицу для получения следующей страницы."
+      }
+    },
+    {
+      "name": "Тренд цены за период",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/prices/trend?from={{from}}&to={{to}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "prices", "trend"],
+          "query": [
+            { "key": "from", "value": "{{from}}" },
+            { "key": "to", "value": "{{to}}" }
+          ]
+        },
+        "description": "Сравнивает первую и последнюю цены за период. Возможные значения тренда — UPWARD, DOWNWARD и FLAT. Если записей меньше двух, сервис возвращает 422."
+      }
+    }
+  ]
+}

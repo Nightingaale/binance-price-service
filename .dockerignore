@@ -1,0 +1,12 @@
+**
+
+!gradlew
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+!build.gradle
+!settings.gradle
+!src/main/java/**/*.java
+!src/main/resources/**
+
+**/.env*
+**/.DS_Store

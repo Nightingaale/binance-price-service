@@ -1,2 +1,26 @@
 server:
   port: 8080
+
+spring:
+  application:
+    name: binance-price-service
+  datasource:
+    url: "jdbc:postgresql://localhost:5432/${POSTGRES_DB}"
+    username: "${POSTGRES_USER}"
+    password: "${POSTGRES_PASSWORD}"
+
+database:
+  health:
+    validation-timeout-seconds: ${DB_HEALTH_VALIDATION_TIMEOUT_SECONDS}
+
+binance:
+  base-url: https://api.binance.com
+  symbol: "${BINANCE_SYMBOL}"
+  poll-interval: "${BINANCE_POLL_INTERVAL}"
+  connect-timeout: "${BINANCE_CONNECT_TIMEOUT}"
+
+  read-timeout: "${BINANCE_READ_TIMEOUT}"
+  too-many-requests-code: ${BINANCE_TOO_MANY_REQUESTS_CODE}
+  ip-banned-status: ${BINANCE_IP_BANNED_STATUS}
+  rate-limit-fallback: "${BINANCE_RATE_LIMIT_FALLBACK}"
+  ban-fallback: "${BINANCE_BAN_FALLBACK}"
