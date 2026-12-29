@@ -44,10 +44,11 @@ public class PriceService {
     public AveragePriceResponseDto getAveragePrice(Instant from, Instant to) {
         validatePeriod(from, to);
         String symbol = properties.symbol();
-        return repository.findAveragePrice(symbol, from, to)
-                .map(AveragePriceResponseDto::new)
+        BigDecimal averagePrice = repository.findAveragePrice(symbol, from, to)
                 .orElseThrow(() -> new PriceNotFoundException(
                         "No snapshots found for " + symbol + " in the requested period"));
+        log.debug("Calculated average price for {}: from={}, to={}, averagePrice={}", symbol, from, to, averagePrice);
+        return new AveragePriceResponseDto(averagePrice);
     }
 
     public PriceHistoryResponseDto getPriceHistory(Instant from, Instant to, int page, int size) {
@@ -57,6 +58,8 @@ public class PriceService {
                 .findBySymbolAndFetchedAtBetweenOrderByFetchedAtDescIdDesc(properties.symbol(), from, to, request)
                 .map(mapper::toDto);
 
+        log.debug("Retrieved price history for {}: from={}, to={}, page={}, size={}, totalElements={}",
+                properties.symbol(), from, to, page, size, snapshots.getTotalElements());
         return new PriceHistoryResponseDto(
                 snapshots.getContent(),
                 snapshots.getNumber(),
@@ -77,11 +80,14 @@ public class PriceService {
                 .filter(snapshot -> !snapshot.getPollId().equals(first.getPollId()))
                 .orElseThrow(() -> new InsufficientTrendDataException(symbol));
 
+        Trend trend = determineTrend(first.getPrice(), last.getPrice());
+        log.debug("Calculated price trend for {}: from={}, to={}, firstPrice={}, lastPrice={}, trend={}",
+                symbol, from, to, first.getPrice(), last.getPrice(), trend);
         return new PriceTrendResponseDto(
                 symbol,
                 LocalDate.ofInstant(from, ZoneOffset.UTC),
                 LocalDate.ofInstant(to, ZoneOffset.UTC),
-                determineTrend(first.getPrice(), last.getPrice())
+                trend
         );
     }
 
